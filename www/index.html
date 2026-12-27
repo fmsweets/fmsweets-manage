@@ -7,7 +7,7 @@ input,textarea{width:100%;margin:4px 0}textarea{font:inherit;padding:10px;border
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}.grid button{min-height:80px}
 .card{background:#fff;border:1px solid #e6ccaa;border-radius:10px;padding:10px;margin:8px 0}nav{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.x{opacity:.5}[hidden]{display:none!important}header button{color:#3a1d0f;font-weight:700}
 </style></head><body>
-<header><div id="title">मिठाई दुकान</div><div id="total" hidden>₹0</div><nav id="nav" hidden><button data-t="calc">कैलकुलेटर</button><button data-t="orders">ऑर्डर</button><button data-t="khata">बिक्री/उधार</button><button data-t="stock">सामान</button><button id="out">लॉगआउट</button></nav></header>
+<header><div id="title">मिठाई दुकान</div><div id="total" hidden>₹0</div><nav id="nav" hidden><button data-t="calc">कैलकुलेटर</button><button data-t="orders">ऑर्डर</button><button data-t="khata">बिक्री/उधार</button><button data-t="report">खर्च/रिपोर्ट</button><button data-t="stock">सामान</button><button id="out">लॉगआउट</button></nav></header>
 <main>
 <div id="login"><input id="em" type="email" placeholder="ईमेल"><input id="pw" type="password" placeholder="पासवर्ड"><button class="go" id="in">लॉगिन</button></div>
 <p id="msg" role="status"></p>
@@ -15,6 +15,7 @@ input,textarea{width:100%;margin:4px 0}textarea{font:inherit;padding:10px;border
 <input id="cust" placeholder="ग्राहक का नाम (उधार में ज़रूरी)"><nav><button class="go" data-s="sale">बिक्री</button><button class="go" data-s="udhaar">उधार</button><button id="clr">साफ करें</button></nav></section>
 <section id="orders" hidden><div class="card" id="oform"><input id="oname" placeholder="ग्राहक का नाम"><label>ऑर्डर की तारीख<input id="odate" type="date"></label><label>देने की तारीख<input id="due" type="date"></label><textarea id="note" rows="5" placeholder="ऑर्डर लिखें, जैसे: काजू कतली 5 किलो, लड्डू 10 किलो"></textarea><div id="money"><input id="otot" type="number" placeholder="कुल रकम ₹ (कारीगर को नहीं दिखेगी)"><input id="oadv" type="number" placeholder="एडवांस ₹"></div><button class="go" id="osend">कारीगर को भेजें</button></div><div id="olist"></div></section>
 <section id="khata" hidden><div class="card"><input id="jn" placeholder="ग्राहक का नाम"><input id="ja" type="number" placeholder="जमा रकम ₹"><button class="go" id="jb">उधार जमा करें</button></div><input id="find" placeholder="ग्राहक खोजें"><div id="bal"></div></section>
+<section id="report" hidden><div class="card"><input id="kn" placeholder="खर्च किस चीज़ का, जैसे दूध, गैस"><input id="ka" type="number" placeholder="रकम ₹"><button class="go" id="kb">खर्च सेव करें</button></div><div class="card"><label>कब से<input id="from" type="date"></label><label>कब तक<input id="to" type="date"></label><button id="rd">आज</button> <button id="rm">इस महीने</button></div><div id="rep"></div></section>
 <section id="stock" hidden><div class="card"><input id="iname" placeholder="सामान का नाम"><input id="iunit" placeholder="यूनिट, जैसे 250 ग्राम या 1 पीस"><input id="iprice" type="number" placeholder="इस यूनिट का रेट ₹"><button class="go" id="isave">सेव करें</button> <button id="inew">खाली करें</button></div><div id="ilist"></div></section>
 </main>
 <script src="firebase-config.js"></script>
@@ -31,7 +32,7 @@ let role,user,products=[],cart={},orders=[],entries=[],bills={},subs=[],oid=null
 const say=t=>$("msg").textContent=t,fail=e=>say("गड़बड़: "+(e.code||e.message));
 const sum=()=>Object.values(cart).reduce((s,c)=>s+c.price*c.n,0);
 const list=a=>a.map(c=>`${esc(c.name)} (${esc(c.unit)}) × ${c.n}`).join("<br>");
-function show(t){for(const s of ["calc","orders","khata","stock"])$(s).hidden=s!==t;$("total").hidden=t!=="calc"}
+function show(t){for(const s of ["calc","orders","khata","report","stock"])$(s).hidden=s!==t;$("total").hidden=t!=="calc"}
 function drawCart(){$("total").textContent="₹"+sum();$("cart").innerHTML=Object.entries(cart).map(([k,c])=>`<div class="card">${list([c])} = ₹${c.price*c.n} <button data-m="${k}">−</button> <button data-a="${k}">+</button></div>`).join("")}
 function add(k,d){const p=products.find(x=>x.id===k),c=cart[k]||(p&&{name:p.name,unit:p.unit||"1",price:Number(p.price),n:0});if(!c)return;c.n+=d;if(c.n>0)cart[k]=c;else delete cart[k];drawCart()}
 const day=d=>d?d.split("-").reverse().join("/"):"-",today=()=>new Date().toLocaleDateString("en-CA");
@@ -40,22 +41,28 @@ function drawOrders(){const t=today(),tm=new Date(Date.now()+864e5).toLocaleDate
 const sorted=[...orders].sort((a,b)=>done(a)-done(b)||String(a.due).localeCompare(String(b.due)));
 $("olist").innerHTML=sorted.map(o=>{const opts=own?ST:ST.slice(0,4),m=bills[o.id],tag=done(o)?"":o.due<t?"⚠️ देरी ":o.due===t?"🔴 आज ":o.due===tm?"🟠 कल ":"";
 return `<div class="card ${done(o)?"x":""}"><b>${tag}${esc(o.customer)}</b>${o.edited?" (ऑर्डर बदला गया)":""}<br>ऑर्डर: ${day(o.orderDate)}<br><b>देना है: ${day(o.due)}</b><p style="white-space:pre-wrap">${esc(o.note)}</p>${own&&m?`<p>कुल ₹${m.total}, एडवांस ₹${m.advance}, <b>बाकी ₹${m.total-m.advance}</b></p>`:""}${!own&&!opts.includes(o.status)?esc(o.status):`<select data-o="${o.id}">${opts.map(x=>`<option ${x===o.status?"selected":""}>${x}</option>`).join("")}</select>`} ${own?`<button data-oe="${o.id}">बदलें</button>`:""}</div>`}).join("")||"अभी कोई ऑर्डर नहीं"}
-const row=e=>`<div class="card ${e.cancelled?"x":""}">${{sale:"बिक्री",udhaar:"उधार",jama:"जमा"}[e.type]} ₹${e.total} ${esc(e.name)}<br>${list(e.items||[])}<br><small>${esc(e.by)}, ${new Date(e.at).toLocaleString("hi-IN")}</small> ${e.cancelled?"(कैंसिल)":`<button data-c="${e.id}">कैंसिल</button>`}</div>`;
-function drawKhata(){const b={},q=nkey($("find").value);for(const e of entries)if(!e.cancelled&&e.type!=="sale"){const k=nkey(e.name);b[k]=b[k]||{name:e.name,v:0};b[k].v+=e.type==="udhaar"?e.total:-e.total}
-const sale=entries.filter(e=>!e.cancelled&&e.type!=="jama"&&new Date(e.at).toDateString()===new Date().toDateString()).reduce((x,e)=>x+e.total,0);
-const people=Object.entries(b).filter(([k,p])=>k.includes(q)&&(q||p.v)).map(([k,p])=>`<div class="card">${esc(p.name)}: <b>बाकी ₹${p.v}</b> <button data-k="${esc(k)}">${who===k?"बंद करें":"हिसाब"}</button></div>${who===k?entries.filter(e=>e.type!=="sale"&&nkey(e.name)===k).map(row).join(""):""}`).join("");
-$("bal").innerHTML=`<h3>आज की बिक्री (उधार सहित): ₹${sale}</h3><h3>उधार खाता</h3>${people||"कोई नहीं"}<h3>हाल की एंट्री</h3>${entries.slice(0,30).map(row).join("")}`}
+const row=e=>`<div class="card ${e.cancelled?"x":""}">${{sale:"बिक्री",udhaar:"उधार",jama:"जमा",kharch:"खर्च"}[e.type]} ₹${e.total} ${esc(e.name)}<br>${list(e.items||[])}<br><small>${esc(e.by)}, ${new Date(e.at).toLocaleString("hi-IN")}</small> ${e.cancelled?"(कैंसिल)":`<button data-c="${e.id}">कैंसिल</button>`}</div>`;
+function drawKhata(){const b={},q=nkey($("find").value);for(const e of entries)if(!e.cancelled&&(e.type==="udhaar"||e.type==="jama")){const k=nkey(e.name);b[k]=b[k]||{name:e.name,v:0};b[k].v+=e.type==="udhaar"?e.total:-e.total}
+const sale=entries.filter(e=>!e.cancelled&&(e.type==="sale"||e.type==="udhaar")&&new Date(e.at).toDateString()===new Date().toDateString()).reduce((x,e)=>x+e.total,0);
+const people=Object.entries(b).filter(([k,p])=>k.includes(q)&&(q||p.v)).map(([k,p])=>`<div class="card">${esc(p.name)}: <b>बाकी ₹${p.v}</b> <button data-k="${esc(k)}">${who===k?"बंद करें":"हिसाब"}</button></div>${who===k?entries.filter(e=>(e.type==="udhaar"||e.type==="jama")&&nkey(e.name)===k).map(row).join(""):""}`).join("");
+$("bal").innerHTML=`<h3>आज की बिक्री (उधार सहित): ₹${sale}</h3><h3>उधार खाता</h3>${people||"कोई नहीं"}<h3>हाल की एंट्री</h3>${entries.filter(e=>e.type!=="kharch").slice(0,30).map(row).join("")}`}
+const dkey=t=>new Date(t).toLocaleDateString("en-CA");
+function drawReport(){const from=$("from").value,to=$("to").value,all=entries.filter(e=>dkey(e.at)>=from&&dkey(e.at)<=to),ok=all.filter(e=>!e.cancelled),t=k=>ok.filter(e=>e.type===k).reduce((x,e)=>x+e.total,0),items={};
+for(const e of ok)if(e.type==="sale"||e.type==="udhaar")for(const c of e.items||[])items[c.name]=(items[c.name]||0)+c.price*c.n;
+const sale=t("sale")+t("udhaar"),exp=t("kharch");
+$("rep").innerHTML=`<div class="card">कुल बिक्री: <b>₹${sale}</b><br>इसमें उधार: ₹${t("udhaar")}<br>उधार वसूली (जमा): ₹${t("jama")}<br>खर्च: ₹${exp}<br><b>बिक्री − खर्च: ₹${sale-exp}</b></div><h3>सबसे ज़्यादा बिकने वाले</h3>${Object.entries(items).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,v])=>`<div class="card">${esc(n)}: ₹${v}</div>`).join("")||"कोई बिक्री नहीं"}<h3>खर्च की सूची</h3>${all.filter(e=>e.type==="kharch").map(row).join("")||"कोई खर्च नहीं"}`}
+const range=month=>{$("to").value=today();$("from").value=month?today().slice(0,8)+"01":today();drawReport()};
 function watch(name,cb){subs.push(F.onSnapshot(F.collection(db,name),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),fail))}
 const save=(name,data)=>F.addDoc(F.collection(db,name),{...data,by:user.email,at:Date.now()}).catch(fail);
 A.onAuthStateChanged(auth,async u=>{subs.forEach(f=>f());subs=[];cart={};user=u;role=null;show();$("nav").hidden=true;$("login").hidden=!!u;if(!u)return;
 try{role=(await F.getDoc(F.doc(db,"staff",u.email))).data()?.role}catch(e){return fail(e)}
 if(role!=="owner"&&role!=="karigar"){say("इस ईमेल को अनुमति नहीं है");return A.signOut(auth)}
-say("");const own=role==="owner";$("title").textContent=own?"मिठाई मालिक":"मिठाई कारीगर";$("nav").hidden=false;$("oform").hidden=!own;bills={};$("odate").value=today();
+say("");const own=role==="owner";$("title").textContent=own?"मिठाई मालिक":"मिठाई कारीगर";$("nav").hidden=false;$("oform").hidden=!own;bills={};range();$("odate").value=today();
 document.querySelectorAll("[data-t]").forEach(b=>b.hidden=!own&&b.dataset.t!=="orders");show(own?"calc":"orders");drawCart();
 watch("orders",d=>{orders=d.sort((a,b)=>b.at-a.at);drawOrders()});
 if(own){watch("items",d=>{products=d;$("items").innerHTML=d.map(p=>`<button data-a="${p.id}">${esc(p.name)}<br><small>₹${Number(p.price)} / ${esc(p.unit)}</small></button>`).join("");$("ci").innerHTML=d.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");$("ilist").innerHTML=d.map(p=>`<div class="card">${esc(p.name)}: ₹${Number(p.price)} / ${esc(p.unit)} <button data-e="${p.id}">बदलें</button> <button data-x="${p.id}">हटाएँ</button></div>`).join("")});
 watch("bills",d=>{bills=Object.fromEntries(d.map(x=>[x.id,x]));drawOrders()});
-watch("entries",d=>{entries=d.sort((a,b)=>b.at-a.at);drawKhata()})}});
+watch("entries",d=>{entries=d.sort((a,b)=>b.at-a.at);drawKhata();drawReport()})}});
 $("in").onclick=()=>A.signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value).catch(fail);
 $("out").onclick=()=>A.signOut(auth);
 $("clr").onclick=()=>{cart={};drawCart()};
@@ -82,6 +89,8 @@ const ref=oid?F.doc(db,"orders",oid):F.doc(F.collection(db,"orders")),data={cust
 (oid?F.updateDoc(ref,{...data,edited:Date.now()}):F.setDoc(ref,{...data,status:ST[0],by:user.email,at:Date.now()})).catch(fail);
 if(total||bills[ref.id])F.setDoc(F.doc(db,"bills",ref.id),{total,advance}).catch(fail);clearOrder();say("ऑर्डर सेव हो गया")};
 $("find").oninput=drawKhata;
+$("from").onchange=$("to").onchange=drawReport;$("rd").onclick=()=>range();$("rm").onclick=()=>range(true);
+$("kb").onclick=()=>{const name=$("kn").value.trim(),total=Number($("ka").value);if(!name||!(total>0))return say("खर्च का नाम और रकम लिखें");save("entries",{type:"kharch",name,total});$("kn").value=$("ka").value="";say("खर्च सेव हो गया")};
 $("cadd").onclick=()=>{const p=products.find(x=>x.id===$("ci").value),v=Number($("cv").value);if(!p||!(v>0))return say("सामान चुनें और संख्या लिखें");
 const m=String(p.unit).match(/([\d.]*)\s*(किलो|kg|ग्राम|gram|gm|g)/i),grams=m?(Number(m[1])||1)*(/किलो|kg/i.test(m[2])?1000:1):0,rs=$("cm").value==="rs";
 if(!rs&&!grams)return say("इस सामान की यूनिट वज़न में नहीं है");
