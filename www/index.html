@@ -52,14 +52,21 @@ for(const e of ok)if(e.type==="sale"||e.type==="udhaar")for(const c of e.items||
 const sale=t("sale")+t("udhaar"),exp=t("kharch");
 $("rep").innerHTML=`<div class="card">कुल बिक्री: <b>₹${sale}</b><br>इसमें उधार: ₹${t("udhaar")}<br>उधार वसूली (जमा): ₹${t("jama")}<br>खर्च: ₹${exp}<br><b>बिक्री − खर्च: ₹${sale-exp}</b></div><h3>सबसे ज़्यादा बिकने वाले</h3>${Object.entries(items).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,v])=>`<div class="card">${esc(n)}: ₹${v}</div>`).join("")||"कोई बिक्री नहीं"}<h3>खर्च की सूची</h3>${all.filter(e=>e.type==="kharch").map(row).join("")||"कोई खर्च नहीं"}`}
 const range=month=>{$("to").value=today();$("from").value=month?today().slice(0,8)+"01":today();drawReport()};
+let seen=null,ac;
+const audio=()=>{ac=ac||new AudioContext();if(ac.state==="suspended")ac.resume();return ac};
+document.addEventListener("pointerdown",audio);
+function beep(){const c=audio();for(let i=0;i<4;i++){const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.5;o.frequency.value=i%2?1100:880;g.gain.value=.5;o.connect(g).connect(c.destination);o.start(t);o.stop(t+.35)}}
+function ring(d){const now=new Map(d.map(o=>[o.id,o.edited||0]));
+if(seen&&role==="karigar"){const hit=d.filter(o=>o.status!=="कैंसिल"&&o.status!=="डिलीवर"&&(!seen.has(o.id)||seen.get(o.id)!==(o.edited||0)));if(hit.length){say("🔔 नया या बदला हुआ ऑर्डर: "+hit.map(o=>o.customer).join(", "));beep()}}
+seen=now}
 function watch(name,cb){subs.push(F.onSnapshot(F.collection(db,name),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),fail))}
 const save=(name,data)=>F.addDoc(F.collection(db,name),{...data,by:user.email,at:Date.now()}).catch(fail);
-A.onAuthStateChanged(auth,async u=>{subs.forEach(f=>f());subs=[];cart={};user=u;role=null;show();$("nav").hidden=true;$("login").hidden=!!u;if(!u)return;
+A.onAuthStateChanged(auth,async u=>{subs.forEach(f=>f());subs=[];cart={};seen=null;user=u;role=null;show();$("nav").hidden=true;$("login").hidden=!!u;if(!u)return;
 try{role=(await F.getDoc(F.doc(db,"staff",u.email))).data()?.role}catch(e){return fail(e)}
 if(role!=="owner"&&role!=="karigar"){say("इस ईमेल को अनुमति नहीं है");return A.signOut(auth)}
 say("");const own=role==="owner";$("title").textContent=own?"मिठाई मालिक":"मिठाई कारीगर";$("nav").hidden=false;$("oform").hidden=!own;bills={};range();$("odate").value=today();
 document.querySelectorAll("[data-t]").forEach(b=>b.hidden=!own&&b.dataset.t!=="orders");show(own?"calc":"orders");drawCart();
-watch("orders",d=>{orders=d.sort((a,b)=>b.at-a.at);drawOrders()});
+watch("orders",d=>{ring(d);orders=d.sort((a,b)=>b.at-a.at);drawOrders()});
 if(own){watch("items",d=>{products=d;$("items").innerHTML=d.map(p=>`<button data-a="${p.id}">${esc(p.name)}<br><small>₹${Number(p.price)} / ${esc(p.unit)}</small></button>`).join("");$("ci").innerHTML=d.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");$("ilist").innerHTML=d.map(p=>`<div class="card">${esc(p.name)}: ₹${Number(p.price)} / ${esc(p.unit)} <button data-e="${p.id}">बदलें</button> <button data-x="${p.id}">हटाएँ</button></div>`).join("")});
 watch("bills",d=>{bills=Object.fromEntries(d.map(x=>[x.id,x]));drawOrders()});
 watch("entries",d=>{entries=d.sort((a,b)=>b.at-a.at);drawKhata();drawReport()})}});
