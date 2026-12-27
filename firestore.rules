@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+function email() { return request.auth.token.email; }
+function role() { return get(/databases/$(database)/documents/staff/$(email())).data.role; }
+function isOwner() { return request.auth != null && (role() == "owner"); }
+function isKarigar() { return request.auth != null && role() == "karigar"; }
+match /staff/{id} { allow read: if request.auth != null && email() == id; }
+match /items/{id} { allow read, write: if isOwner(); }
+match /entries/{id} { allow read, create, update: if isOwner(); }
+match /orders/{id} {
+  allow read: if isOwner() || isKarigar();
+  allow create, update: if isOwner();
+  allow update: if isKarigar()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+    && resource.data.status in ['नया','देख लिया','बन रहा है','तैयार']
+    && request.resource.data.status in ['नया','देख लिया','बन रहा है','तैयार'];
+}
+ }
+}
