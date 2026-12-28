@@ -65,6 +65,13 @@ const sale=entries.filter(e=>!e.cancelled&&(e.type==="sale"||e.type==="udhaar")&
 const people=Object.entries(b).filter(([k,p])=>k.includes(q)&&(q||p.v)).map(([k,p])=>`<div class="card">${esc(p.name)}: <b>बाकी ₹${p.v}</b> <button data-k="${esc(k)}">${who===k?"बंद करें":"हिसाब"}</button> <button data-wb="${esc(k)}">WhatsApp</button></div>${who===k?entries.filter(e=>(e.type==="udhaar"||e.type==="jama")&&nkey(e.name)===k).map(row).join(""):""}`).join("");
 $("bal").innerHTML=`<h3>आज की बिक्री (उधार सहित): ₹${sale}</h3><h3>उधार खाता</h3>${people||"कोई नहीं"}<h3>हाल की एंट्री</h3>${entries.slice(0,30).map(row).join("")}`}
 const dkey=t=>new Date(t).toLocaleDateString("en-CA");
+let seen=null,ac;
+const audio=()=>{ac=ac||new AudioContext();if(ac.state==="suspended")ac.resume();return ac};
+document.addEventListener("pointerdown",audio);
+function beep(){const c=audio();for(let i=0;i<4;i++){const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.5;o.frequency.value=i%2?1100:880;g.gain.value=.5;o.connect(g).connect(c.destination);o.start(t);o.stop(t+.35)}}
+function ring(d){const now=new Map(d.map(o=>[o.id,o.edited||0]));
+if(seen&&role==="karigar"){const hit=d.filter(o=>o.status!=="कैंसिल"&&o.status!=="डिलीवर"&&(!seen.has(o.id)||seen.get(o.id)!==(o.edited||0)));if(hit.length){say("🔔 नया या बदला हुआ ऑर्डर: "+hit.map(o=>o.customer).join(", "));beep()}}
+seen=now}
 function move(list,sign){for(const c of list||[])if(c.q&&products.some(p=>p.id===c.pid))F.updateDoc(F.doc(db,"items",c.pid),{stock:F.increment(sign*c.q)}).catch(fail)}
 const wa=t=>location.href="https://wa.me/?text="+encodeURIComponent(t);
 function drawStaff(){const d=$("hd").value,mo=d.slice(0,7);$("wlist").innerHTML=workers.map(w=>{const days=Object.entries(w.days||{}).filter(([k])=>k.startsWith(mo)).reduce((x,[,v])=>x+v,0),earn=Math.round(w.salary/30*days),paid=entries.filter(e=>!e.cancelled&&e.wid===w.id&&dkey(e.at).startsWith(mo)).reduce((x,e)=>x+e.total,0),v=w.days?.[d];
