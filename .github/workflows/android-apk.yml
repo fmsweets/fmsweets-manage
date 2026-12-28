@@ -20,6 +20,23 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Put Firebase inside the app
+        run: |
+          B=https://www.gstatic.com/firebasejs/10.12.2
+          for f in app auth firestore; do
+            curl -fsSL $B/firebase-$f.js -o www/firebase-$f.js
+            sed -i "s#$B/#./#g" www/firebase-$f.js
+          done
+          sed -i "s#$B/firebase-#./firebase-#" www/index.html
+
+      - name: Same signing key every build
+        env:
+          KS: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          test -n "$KS" || { echo "KEYSTORE_B64 secret missing"; exit 1; }
+          mkdir -p ~/.android
+          echo "$KS" | base64 -d > ~/.android/debug.keystore
+
       - name: Install dependencies
         run: npm install
 
