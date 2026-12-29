@@ -20,6 +20,8 @@ nav button{flex:1;border:0;border-radius:0;padding:6px 0;min-height:64px;font-si
 body.out{background:linear-gradient(#7a1f2b 0 46%,#faf5ef 46%);min-height:100vh;padding:0}body.out header{display:none}
 #login{max-width:380px;margin:7vh auto 0;text-align:center;color:#fff}#login h1{margin:14px 0 4px}.logo{width:92px;height:92px;margin:auto;border-radius:50%;background:#fbeac0;font-size:52px;line-height:92px}
 #login .card{color:#2d1810;text-align:left;padding:20px;margin-top:20px}.chk{display:flex;align-items:center;gap:8px;margin:6px 0}.chk input{width:22px;min-height:22px;margin:0}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}#tabs button{flex:0 0 auto;line-height:1.2}#tabs button.on{background:#7a1f2b;color:#fff;border-color:#7a1f2b}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#keys button{font-size:22px;padding:0}#kv{font-size:28px;text-align:right}#tdel{width:100%;margin-top:12px;color:#7a1f2b}
 </style></head><body>
 <header><div class="bar"><div id="title">मिठाई दुकान</div><button id="out" hidden>लॉगआउट</button></div><div id="total" hidden>₹0</div></header>
 <nav id="nav" hidden><button data-t="calc"><b>🧮</b>हिसाब</button><button data-t="orders"><b>📦</b>ऑर्डर</button><button data-t="khata"><b>📒</b>उधार</button><button data-t="staff"><b>👷</b>स्टाफ</button><button data-t="stock"><b>🍬</b>सामान</button></nav>
@@ -27,7 +29,7 @@ body.out{background:linear-gradient(#7a1f2b 0 46%,#faf5ef 46%);min-height:100vh;
 <main>
 <div id="login"><div class="logo">🍬</div><h1>मिठाई दुकान</h1><p>अपने खाते से लॉगिन करें</p><div class="card"><label>ईमेल<input id="em" type="email" autocomplete="username" placeholder="naam@gmail.com"></label><label>पासवर्ड<input id="pw" type="password" autocomplete="current-password" placeholder="••••••"></label><label class="chk"><input id="see" type="checkbox"> पासवर्ड दिखाएँ</label><button class="go" id="in">लॉगिन</button></div></div>
 <p id="msg" role="status"></p>
-<section id="calc" hidden><input id="isearch" type="search" placeholder="🔍 मिठाई खोजें"><div class="grid" id="items"></div><details><summary>⚖️ वज़न या रुपये से जोड़ें</summary><select id="ci"></select><select id="cm"><option value="rs">रुपये का</option><option value="g">ग्राम</option></select><input id="cv" type="number" inputmode="numeric" placeholder="जैसे 100 या 750"><button class="go" id="cadd">जोड़ें</button></details><div id="cart"></div>
+<section id="calc" hidden><div id="tabs"></div><input id="isearch" type="search" placeholder="🔍 मिठाई खोजें"><div class="grid" id="items"></div><details><summary>⚖️ वज़न या रुपये से जोड़ें</summary><select id="ci"></select><select id="cm"><option value="rs">रुपये का</option><option value="g">ग्राम</option></select><input id="cv" type="number" inputmode="numeric" placeholder="जैसे 100 या 750"><button class="go" id="cadd">जोड़ें</button></details><details><summary>🧮 कीमत लिख कर जोड़ें</summary><input id="kv" readonly placeholder="0"><div id="keys"><button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button data-key="⌫">⌫</button><button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button data-key="×">×</button><button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key="+">+</button><button data-key="C">C</button><button data-key="0">0</button><button data-key="00">00</button><button data-key=".">.</button></div><button class="go" id="kadd">हिसाब में जोड़ें</button></details><div id="cart"></div><button id="tdel" hidden>🗑️ ये टेबल हटाएँ</button>
 <input id="cust" placeholder="ग्राहक का नाम (उधार में ज़रूरी)"><div class="acts"><button class="go" data-s="udhaar">📒 उधार</button><button id="clr">साफ</button></div></section>
 <section id="orders" hidden><details id="oform"><summary>➕ नया ऑर्डर</summary><input id="oname" placeholder="ग्राहक का नाम"><label>ऑर्डर की तारीख<input id="odate" type="date"></label><label>देने की तारीख<input id="due" type="date"></label><textarea id="note" rows="5" placeholder="ऑर्डर लिखें, जैसे: काजू कतली 5 किलो, लड्डू 10 किलो"></textarea><div id="money"><input id="otot" type="number" placeholder="कुल रकम ₹ (कारीगर को नहीं दिखेगी)"><input id="oadv" type="number" placeholder="एडवांस ₹"></div><button class="go" id="osend">कारीगर को भेजें</button></details><div id="olist"></div></section>
 <section id="khata" hidden><details><summary>➕ नया उधार</summary><input id="un" placeholder="ग्राहक का नाम"><input id="ua" type="number" inputmode="numeric" placeholder="उधार की रकम ₹"><textarea id="ut" rows="3" placeholder="नोट: क्या-क्या सामान था"></textarea><button class="go" id="ub">उधार जोड़ें</button></details><div class="card"><input id="jn" placeholder="ग्राहक का नाम"><input id="ja" type="number" placeholder="जमा रकम ₹"><button class="go" id="jb">उधार जमा करें</button></div><input id="find" placeholder="ग्राहक खोजें"><div id="bal"></div></section>
@@ -44,15 +46,21 @@ const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManage
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 if(!window.FIREBASE_CONFIG.projectId)document.getElementById("msg").textContent="पहले firebase-config.js भरें";
 const ST=["नया","देख लिया","बन रहा है","तैयार","डिलीवर","कैंसिल"];
-let role,user,products=[],cart={},orders=[],entries=[],bills={},subs=[],oid=null,who=null,workers=[],oldStock="";
+let role,user,products=[],cart={},orders=[],entries=[],bills={},subs=[],oid=null,who=null,common={},tables=[],active=null,workers=[],oldStock="";
 let mt;const say=t=>{$("msg").textContent=t;clearTimeout(mt);mt=setTimeout(()=>$("msg").textContent="",6000)},fail=e=>say(/invalid|wrong-password|user-not-found/.test(e.code)?"ईमेल या पासवर्ड गलत है":"गड़बड़: "+(e.code||e.message));
 const sum=()=>Object.values(cart).reduce((s,c)=>s+c.price*c.n,0);
 const list=a=>a.map(c=>`${esc(c.name)} (${esc(c.unit)}) × ${c.n}`).join("<br>");
 function show(t){for(const s of ["calc","orders","khata","staff","stock"])$(s).hidden=s!==t;$("total").hidden=t!=="calc";document.querySelectorAll("nav [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===t))}
-function drawCart(){$("total").textContent="₹"+sum();$("cart").innerHTML=Object.entries(cart).map(([k,c])=>`<div class="card line"><span><b>${esc(c.name)}</b><br>${esc(c.unit)} × ${c.n} = ₹${c.price*c.n}</span><button data-m="${k}">−</button><button data-a="${k}">+</button></div>`).join("");
+const tref=()=>F.doc(db,"tables",active),csum=c=>Object.values(c||{}).reduce((x,i)=>x+i.price*i.n,0);
+function setItem(k,c){if(active)F.updateDoc(tref(),{["cart."+k]:c}).catch(fail);else{common[k]=c;drawCart()}}
+function clearCart(){if(active)F.updateDoc(tref(),{cart:{}}).catch(fail);else{common={};drawCart()}}
+function drawCart(){const tb=tables.find(t=>t.id===active);if(!tb)active=null;cart=tb?tb.cart||{}:common;
+$("tabs").innerHTML=[{id:"",label:"आम",c:common},...tables.map(t=>({id:t.id,label:"टेबल "+t.no,c:t.cart}))].map(t=>`<button data-tb="${t.id}" class="${(active||"")===t.id?"on":""}">${t.label}<br><small>₹${csum(t.c)}</small></button>`).join("")+'<button data-tn="1">➕ टेबल</button>';
+$("tdel").hidden=!tb;$("total").textContent="₹"+sum();if(tb)$("total").insertAdjacentHTML("beforeend",` <small style="font-size:18px">टेबल ${tb.no}</small>`);$("cart").innerHTML=Object.entries(cart).map(([k,c])=>`<div class="card line"><span><b>${esc(c.name)}</b><br>${esc(c.unit)} × ${c.n} = ₹${c.price*c.n}</span><button data-m="${k}">−</button><button data-a="${k}">+</button></div>`).join("");
 document.querySelectorAll("#items [data-a]").forEach(b=>{const n=cart[b.dataset.a]?.n;b.querySelector(".badge")?.remove();if(n){b.dataset.n=n;b.insertAdjacentHTML("beforeend",`<span class="badge">${n}</span>`)}else delete b.dataset.n})}
 const filt=()=>{const q=$("isearch").value.trim().toLowerCase();document.querySelectorAll("#items button").forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q))};
-function add(k,d){const p=products.find(x=>x.id===k),c=cart[k]||(p&&{name:p.name,unit:p.unit||"1",price:Number(p.price),n:0});if(!c)return;c.n+=d;if(c.n>0)cart[k]=c;else delete cart[k];drawCart()}
+function add(k,d){const c=cart[k];if(!c){const p=products.find(x=>x.id===k);if(p&&d>0)setItem(k,{name:p.name,unit:p.unit||"1",price:Number(p.price),n:1});return}
+const n=c.n+d;if(active)F.updateDoc(tref(),{["cart."+k+(n>0?".n":"")]:n>0?F.increment(d):F.deleteField()}).catch(fail);else{if(n>0)c.n=n;else delete common[k];drawCart()}}
 const day=d=>d?d.split("-").reverse().join("/"):"-",today=()=>new Date().toLocaleDateString("en-CA");
 const done=o=>o.status==="डिलीवर"||o.status==="कैंसिल",nkey=n=>String(n||"").trim().replace(/\s+/g," ").toLowerCase();
 function drawOrders(){const t=today(),tm=new Date(Date.now()+864e5).toLocaleDateString("en-CA"),own=role==="owner";
@@ -77,20 +85,27 @@ function drawStaff(){const d=$("hd").value,mo=d.slice(0,7);$("wlist").innerHTML=
 return `<div class="card"><b>${esc(w.name)}</b> (₹${w.salary}/महीना)<br>${[[1,"पूरा दिन"],[.5,"आधा"],[0,"गैरहाज़िर"]].map(([n,l])=>`<button data-h="${w.id}" data-v="${n}">${v===n?"✅ ":""}${l}</button>`).join(" ")}<br>इस महीने: ${days} दिन, कमाई ₹${earn}, दिए ₹${paid}, <b>बाकी ₹${earn-paid}</b><input type="number" id="p${w.id}" placeholder="रकम दी ₹"><button data-pay="${w.id}">पैसे दिए</button> <button data-wd="${w.id}">हटाएँ</button></div>`}).join("")}
 function watch(name,cb){subs.push(F.onSnapshot(F.collection(db,name),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),fail))}
 const save=(name,data)=>F.addDoc(F.collection(db,name),{...data,by:user.email,at:Date.now()}).catch(fail);
-A.onAuthStateChanged(auth,async u=>{subs.forEach(f=>f());subs=[];cart={};seen=null;user=u;role=null;show();$("nav").hidden=$("out").hidden=true;$("login").hidden=!!u;document.body.classList.toggle("out",!u);if(u)$("pw").value="";if(!u)return;
+A.onAuthStateChanged(auth,async u=>{subs.forEach(f=>f());subs=[];cart=common={};tables=[];active=null;seen=null;user=u;role=null;show();$("nav").hidden=$("out").hidden=true;$("login").hidden=!!u;document.body.classList.toggle("out",!u);if(u)$("pw").value="";if(!u)return;
 try{role=(await F.getDoc(F.doc(db,"staff",u.email))).data()?.role}catch(e){return fail(e)}
 if(role!=="owner"&&role!=="karigar"){say("इस ईमेल को अनुमति नहीं है");return A.signOut(auth)}
 say("");const own=role==="owner";$("title").textContent=own?"मिठाई मालिक":"मिठाई कारीगर";$("out").hidden=false;$("nav").hidden=!own;$("oform").hidden=!own;bills={};$("hd").value=today();$("odate").value=today();
 document.querySelectorAll("[data-t]").forEach(b=>b.hidden=!own&&b.dataset.t!=="orders");show(own?"calc":"orders");drawCart();
 watch("orders",d=>{ring(d);orders=d.sort((a,b)=>b.at-a.at);drawOrders()});
 if(own){watch("items",d=>{products=d;$("items").innerHTML=d.map(p=>`<button data-a="${p.id}">${esc(p.name)}<br><small>₹${Number(p.price)} / ${esc(p.unit)}</small></button>`).join("");drawCart();filt();$("ci").innerHTML=d.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");$("ilist").innerHTML=d.map(p=>`<div class="card">${esc(p.name)}: ₹${Number(p.price)} / ${esc(p.unit)}${typeof p.stock==="number"?` · ${p.stock<=5?"⚠️ ":""}बचा: ${+p.stock.toFixed(2)}`:""} <button data-e="${p.id}">बदलें</button> <button data-x="${p.id}">हटाएँ</button></div>`).join("")});
+watch("tables",d=>{tables=d.sort((a,b)=>a.no-b.no);drawCart()});
 watch("workers",d=>{workers=d;drawStaff()});
 watch("bills",d=>{bills=Object.fromEntries(d.map(x=>[x.id,x]));drawOrders()});
 watch("entries",d=>{entries=d.sort((a,b)=>b.at-a.at);drawKhata();drawStaff()})}});
 $("in").onclick=()=>A.signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value).catch(fail);
 $("see").onchange=e=>$("pw").type=e.target.checked?"text":"password";$("pw").onkeydown=e=>{if(e.key==="Enter")$("in").click()};
 $("out").onclick=()=>A.signOut(auth);
-$("clr").onclick=()=>{cart={};drawCart()};
+$("clr").onclick=()=>{if(!active||confirm("इस टेबल का हिसाब साफ करें?"))clearCart()};
+$("tdel").onclick=()=>{if(confirm("ये टेबल हटानी है? इसका हिसाब भी हट जाएगा।"))F.deleteDoc(tref()).catch(fail)};
+$("kadd").onclick=()=>{const x=$("kv").value,price=Math.round(x.split("+").reduce((a,t)=>a+t.split("×").reduce((m,v)=>m*Number(v),1),0)*100)/100;if(!(price>0)||/[+×]$/.test(x))return say("कीमत सही लिखें");setItem("c"+Date.now(),{name:"अलग सामान",unit:x,price,n:1});$("kv").value=""};
+document.addEventListener("click",e=>{const d=e.target.closest("button")?.dataset;if(!d)return;
+if(d.tb!==undefined){active=d.tb||null;drawCart()}
+if(d.tn){const ref=F.doc(F.collection(db,"tables"));active=ref.id;F.setDoc(ref,{no:Math.max(0,...tables.map(t=>t.no))+1,cart:{}}).catch(fail)}
+if(d.key){const v=$("kv").value,k=d.key;$("kv").value=k==="C"?"":k==="⌫"?v.slice(0,-1):/[+×]/.test(k)&&(!v||/[+×.]$/.test(v))?v:v+k}});
 $("jb").onclick=()=>{const name=$("jn").value.trim(),total=Number($("ja").value);if(!name||!(total>0))return say("नाम और रकम लिखें");save("entries",{type:"jama",name,total});$("jn").value=$("ja").value="";say("जमा सेव हो गया")};
 let eid=null;
 const clearItem=()=>{eid=null;oldStock="";$("istock").value="";$("iname").value=$("iunit").value=$("iprice").value=""};
@@ -107,7 +122,7 @@ if(d.c&&confirm("ये एंट्री कैंसिल करनी ह�
 if(d.s){const items=Object.values(cart),name=$("cust").value.trim();if(!items.length)return say("पहले सामान चुनें");if(d.s==="udhaar"&&!name)return say("ग्राहक का नाम लिखें");
 const sold=Object.entries(cart).map(([k,c])=>{const pid=c.pid||k,t=typeof products.find(x=>x.id===pid)?.stock==="number";return{name:c.name,unit:c.unit,price:c.price,n:c.n,pid,q:t?(c.u??1)*c.n:0}});
 save("entries",{type:d.s,name,total:sum(),items:sold});move(sold,-1);
-cart={};$("cust").value="";drawCart();say("सेव हो गया")}});
+clearCart();$("cust").value="";say("सेव हो गया")}});
 const clearOrder=()=>{oid=null;for(const i of ["oname","due","note","otot","oadv"])$(i).value="";$("odate").value=today();$("osend").textContent="कारीगर को भेजें"};
 $("osend").onclick=()=>{const customer=$("oname").value.trim(),orderDate=$("odate").value,due=$("due").value,note=$("note").value.trim(),total=Number($("otot").value),advance=Number($("oadv").value);
 if(!customer||!orderDate||!due||!note)return say("नाम, दोनों तारीख और ऑर्डर लिखें");
@@ -128,7 +143,7 @@ $("cadd").onclick=()=>{const p=products.find(x=>x.id===$("ci").value),v=Number($
 const m=String(p.unit).match(/([\d.]*)\s*(किलो|kg|ग्राम|gram|gm|g)/i),grams=m?(Number(m[1])||1)*(/किलो|kg/i.test(m[2])?1000:1):0,rs=$("cm").value==="rs";
 if(!rs&&!grams)return say("इस सामान की यूनिट वज़न में नहीं है");
 const price=rs?v:Math.round(Number(p.price)*v/grams),unit=rs?(grams?`लगभग ${Math.round(v*grams/p.price)} ग्राम`:`₹${v} का`):`${v} ग्राम`;
-cart["c"+Date.now()]={pid:p.id,u:rs?v/p.price:v/grams,name:p.name,unit,price,n:1};$("cv").value="";drawCart()};
+setItem("c"+Date.now(),{pid:p.id,u:rs?v/p.price:v/grams,name:p.name,unit,price,n:1});$("cv").value=""};
 document.addEventListener("click",e=>{const d=e.target.closest("button")?.dataset;if(!d)return;
 if(d.k){who=who===d.k?null:d.k;drawKhata()}
 if(d.oe){const o=orders.find(x=>x.id===d.oe),m=bills[o.id]||{};oid=o.id;$("oform").open=true;$("oname").value=o.customer;$("odate").value=o.orderDate;$("due").value=o.due;$("note").value=o.note;$("otot").value=m.total||"";$("oadv").value=m.advance||"";$("osend").textContent="बदलाव सेव करें";scrollTo(0,0)}});
