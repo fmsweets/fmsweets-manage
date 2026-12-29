@@ -24,10 +24,10 @@ jobs:
         run: |
           B=https://www.gstatic.com/firebasejs/10.12.2
           for f in app auth firestore; do
-            curl -fsSL $B/firebase-$f.js -o www/firebase-$f.js
-            sed -i "s#$B/#./#g" www/firebase-$f.js
+            curl -fsSL $B/firebase-$f.js -o docs/firebase-$f.js
+            sed -i "s#$B/#./#g" docs/firebase-$f.js
           done
-          sed -i "s#$B/firebase-#./firebase-#" www/index.html
+          sed -i "s#$B/firebase-#./firebase-#" docs/index.html
 
       - name: Same signing key every build
         env:
